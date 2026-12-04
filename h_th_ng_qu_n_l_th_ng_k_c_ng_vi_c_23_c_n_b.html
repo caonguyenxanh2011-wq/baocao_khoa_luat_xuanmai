@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Hệ Thống Quản Lý & Thống Kê Công Việc - Khoa Luật</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+    @media (min-width: 768px) {
+      input, textarea, select {
+        font-size: 14px !important;
+      }
+    }
+    .tab-active {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- THANH CẢNH BÁO KHI MỞ TRONG TRÌNH DUYỆT ZALO -->
+  <div id="zaloBanner" class="hidden bg-amber-500 text-white px-4 py-2.5 text-xs sm:text-sm font-medium shadow-md z-50">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-center sm:text-left">
+        <span>⚠️ Bạn đang mở trong ứng dụng Zalo. Hãy bấm dấu <b>•••</b> ở góc trên phải &rarr; chọn <b>Mở bằng Safari / Chrome</b> để lưu phiên tốt nhất.</span>
+      </div>
+      <button type="button" onclick="copyCurrentUrl()" class="bg-white text-amber-700 font-bold px-3 py-1 rounded-lg text-xs shrink-0 shadow-sm active:scale-95">
+        Sao chép link
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST THÔNG BÁO -->
+  <div id="toastBox" class="fixed top-4 right-4 z-[9999] hidden max-w-sm w-[calc(100%-2rem)] bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 transition-all duration-300">
+    <span id="toastIcon" class="text-lg">✅</span>
+    <span id="toastMsg" class="text-sm font-medium leading-snug">Thao tác thành công</span>
+  </div>
+
+  <!-- ================= MÀN HÌNH ĐĂNG NHẬP ================= -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-gradient-to-r from-blue-900 to-indigo-900 p-6 sm:p-8 text-center text-white">
+        <div class="w-16 h-16 bg-white/15 backdrop-blur rounded-2xl flex items-center justify-center mx-auto mb-4 border border-white/25 shadow-inner">
+          <svg class="w-9 h-9 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">KHOA LUẬT</h1>
+        <p class="text-blue-200 text-xs sm:text-sm mt-1">Hệ Thống Quản Lý & Thống Kê Kết Quả Công Tác</p>
+        <div id="loginSyncBadge" class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-white/10 text-[11px] text-emerald-300 border border-white/15">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="loginSyncText">Đã kết nối máy chủ Google Sheets</span>
+        </div>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 sm:p-8 space-y-5">
+        <div>
+          <label for="loginUsername" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Tên đăng nhập
+          </label>
+          <input
+            id="loginUsername"
+            type="text"
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            required
+            placeholder="Nhập tên đăng nhập (vd: admin hoặc gv01)"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none transition"
+          />
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Mật khẩu
+          </label>
+          <div class="relative">
+            <input
+              id="loginPassword"
+              type="password"
+              autocomplete="current-password"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              required
+              placeholder="Nhập mật khẩu"
+              class="w-full px-4 py-3 pr-12 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none transition"
+            />
+            <button
+              type="button"
+              onclick="togglePasswordVisibility()"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1.5"
+              title="Hiện/Ẩn mật khẩu"
+            >
+              👁️
+            </button>
+          </div>
+        </div>
+
+        <div id="loginErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+
+        <button
+          id="loginSubmitBtn"
+          type="submit"
+          class="w-full py-3.5 px-4 bg-gradient-to-r from-blue-800 to-indigo-800 hover:from-blue-900 hover:to-indigo-900 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg shadow-blue-900/25 transition flex items-center justify-center gap-2 text-base"
+        >
+          <span>Đăng Nhập Hệ Thống</span>
+          <span>&rarr;</span>
+        </button>
+
+        <div class="pt-3 border-t border-slate-100 text-center text-xs text-slate-500 space-y-1">
+          <p>Hỗ trợ đăng nhập trực tiếp trên Máy tính, iPhone (iOS) & Android</p>
+          <p class="text-[11px] text-slate-400">Không yêu cầu tài khoản Google khi truy cập</p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= KHÔNG GIAN LÀM VIỆC CHÍNH ================= -->
+  <div id="workspaceScreen" class="hidden flex-1 flex flex-col">
+    <!-- HEADER -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white shadow-lg sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center text-amber-300 font-extrabold text-lg shrink-0">
+            ⚖️
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-extrabold text-sm sm:text-lg tracking-tight">KHOA LUẬT - QUẢN LÝ CÔNG TÁC</h1>
+              <span id="cloudStatusPill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="cloudStatusText">Đồng bộ trực tuyến</span>
+              </span>
+            </div>
+            <p id="currentUserSubtitle" class="text-xs text-blue-200 truncate max-w-[260px] sm:max-w-md">
+              Xin chào...
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="syncFromServer(true)"
+            class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition"
+            title="Làm mới dữ liệu từ máy chủ"
+          >
+            <span>🔄</span>
+            <span class="hidden sm:inline">Đồng bộ</span>
+          </button>
+          <button
+            type="button"
+            onclick="openChangeMyPasswordModal()"
+            class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition"
+            title="Đổi mật khẩu cá nhân"
+          >
+            <span>🔑</span>
+            <span class="hidden sm:inline">Đổi MK</span>
+          </button>
+          <button
+            type="button"
+            onclick="handleLogout()"
+            class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold flex items-center gap-1.5 shadow transition"
+          >
+            <span>🚪</span>
+            <span>Thoát</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- THANH ĐIỀU HƯỚNG TAB -->
+      <div class="bg-slate-900/60 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto custom-scrollbar">
+          <button
+            id="navPersonalBtn"
+            type="button"
+            onclick="switchMainTab('personal')"
+            class="tab-active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2"
+          >
+            <span>📝</span>
+            <span>Báo Cáo & Thống Kê Cá Nhân</span>
+          </button>
+
+          <button
+            id="navUnitBtn"
+            type="button"
+            onclick="switchMainTab('unit')"
+            class="hidden bg-white/10 text-blue-100 hover:bg-white/20 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2"
+          >
+            <span>📊</span>
+            <span>Tổng Hợp Đơn Vị (23 Thành Viên)</span>
+          </button>
+
+          <button
+            id="navAdminUsersBtn"
+            type="button"
+            onclick="switchMainTab('adminUsers')"
+            class="hidden bg-white/10 text-blue-100 hover:bg-white/20 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2"
+          >
+            <span>👥</span>
+            <span>Quản Lý Nhân Sự (Admin)</span>
+          </button>
+
+          <button
+            id="navLoginLogsBtn"
+            type="button"
+            onclick="switchMainTab('loginLogs')"
+            class="hidden bg-white/10 text-blue-100 hover:bg-white/20 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2"
+          >
+            <span>🛡️</span>
+            <span>Nhật Ký Đăng Nhập</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+
+      <!-- ==================== TAB 1: CÁ NHÂN ==================== -->
+      <section id="tabPersonal" class="space-y-6">
+        <!-- THANH CHỌN KỲ BÁO CÁO & HÀNH ĐỘNG -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Chế độ xem</label>
+              <select id="personalPeriodType" onchange="onPeriodFilterChange()" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-slate-800">
+                <option value="day">Theo Ngày (Nhập & Sửa báo cáo)</option>
+                <option value="month">Tổng Hợp Theo Tháng</option>
+                <option value="year">Tổng Hợp Theo Năm</option>
+              </select>
+            </div>
+
+            <div id="dayPickerWrap">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Ngày báo cáo</label>
+              <input id="personalDateInput" type="date" onchange="renderPersonalView()" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-slate-800" />
+            </div>
+
+            <div id="monthPickerWrap" class="hidden">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Chọn tháng</label>
+              <input id="personalMonthInput" type="month" onchange="renderPersonalView()" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-slate-800" />
+            </div>
+
+            <div id="yearPickerWrap" class="hidden">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Chọn năm</label>
+              <select id="personalYearInput" onchange="renderPersonalView()" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-slate-800"></select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="printCurrentReport('personal')" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <span>🖨️</span>
+              <span>In Báo Cáo A4</span>
+            </button>
+            <button type="button" onclick="exportWordReport('personal')" class="px-3.5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <span>📄</span>
+              <span>Xuất Word (.doc)</span>
+            </button>
+            <button type="button" onclick="exportExcelReport('personal')" class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <span>📗</span>
+              <span>Xuất Excel (.csv)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- THẺ CHỈ SỐ NHANH CÁ NHÂN -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Số ngày đã báo cáo</p>
+            <p id="statPersonalDays" class="text-2xl font-extrabold text-blue-900 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Trong kỳ đang chọn</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Tổng số từ đã viết</p>
+            <p id="statPersonalWords" class="text-2xl font-extrabold text-indigo-700 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Tối đa 500 từ/mục</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Mục trọng tâm</p>
+            <p id="statPersonalTopSection" class="text-base sm:text-lg font-extrabold text-emerald-700 mt-1 truncate">Giảng dạy</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Tỷ trọng nội dung cao nhất</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Trạng thái lưu</p>
+            <p id="statPersonalSaveState" class="text-base sm:text-lg font-extrabold text-amber-600 mt-1">Sẵn sàng</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Tự động đồng bộ Admin</p>
+          </div>
+        </div>
+
+        <!-- BIỂU ĐỒ CÁ NHÂN -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+          <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+            <span>📈</span>
+            <span>Biểu Đồ Phân Bổ Nội Dung Công Tác Cá Nhân (Số từ theo từng mục)</span>
+          </h3>
+          <div class="h-56 w-full">
+            <canvas id="personalChart"></canvas>
+          </div>
+        </div>
+
+        <!-- BIỂU MẪU NHẬP LIỆU THEO NGÀY (ẨN KHI XEM THÁNG/NĂM) -->
+        <div id="personalDayEditorCard" class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+                Phiếu Kê Khai Kết Quả Công Tác Ngày <span id="editorDateLabel" class="text-blue-800"></span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Mỗi mục nhập tối đa <b>500 từ</b>. Sau khi lưu, dữ liệu tự động gửi về Quản trị viên Khoa Luật.</p>
+            </div>
+            <button
+              type="button"
+              onclick="savePersonalReport()"
+              class="px-5 py-3 rounded-xl bg-gradient-to-r from-blue-800 to-indigo-800 hover:from-blue-900 hover:to-indigo-900 text-white font-bold text-sm shadow-lg shadow-blue-900/20 flex items-center justify-center gap-2 shrink-0"
+            >
+              <span>💾</span>
+              <span>Lưu & Gửi Báo Cáo</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Mục 1 -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs sm:text-sm font-bold text-slate-800">1. Công tác giảng dạy</label>
+                <span id="wc_s1" class="text-xs font-semibold text-slate-500">0 / 500 từ</span>
+              </div>
+              <textarea id="field_s1" rows="4" oninput="enforceWordLimit('field_s1', 'wc_s1')" placeholder="Nhập kết quả giảng dạy, hướng dẫn khóa luận, chấm thi..." class="w-full p-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"></textarea>
+            </div>
+
+            <!-- Mục 2 -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs sm:text-sm font-bold text-slate-800">2. Công tác nghiên cứu khoa học</label>
+                <span id="wc_s2" class="text-xs font-semibold text-slate-500">0 / 500 từ</span>
+              </div>
+              <textarea id="field_s2" rows="4" oninput="enforceWordLimit('field_s2', 'wc_s2')" placeholder="Nhập bài báo khoa học, đề tài NCKH, hội thảo, giáo trình..." class="w-full p-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"></textarea>
+            </div>
+
+            <!-- Mục 3 -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs sm:text-sm font-bold text-slate-800">3. Công tác khác</label>
+                <span id="wc_s3" class="text-xs font-semibold text-slate-500">0 / 500 từ</span>
+              </div>
+              <textarea id="field_s3" rows="4" oninput="enforceWordLimit('field_s3', 'wc_s3')" placeholder="Nhập công tác đoàn thể, cố vấn học tập, hành chính, kiêm nhiệm..." class="w-full p-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"></textarea>
+            </div>
+
+            <!-- Mục 4 -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs sm:text-sm font-bold text-slate-800">4. Khó khăn, vướng mắc</label>
+                <span id="wc_s4" class="text-xs font-semibold text-slate-500">0 / 500 từ</span>
+              </div>
+              <textarea id="field_s4" rows="4" oninput="enforceWordLimit('field_s4', 'wc_s4')" placeholder="Nêu rõ khó khăn, vướng mắc phát sinh trong quá trình thực hiện..." class="w-full p-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"></textarea>
+            </div>
+
+            <!-- Mục 5 -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs sm:text-sm font-bold text-slate-800">5. Kiến nghị, đề xuất</label>
+                <span id="wc_s5" class="text-xs font-semibold text-slate-500">0 / 500 từ</span>
+              </div>
+              <textarea id="field_s5" rows="4" oninput="enforceWordLimit('field_s5', 'wc_s5')" placeholder="Nhập kiến nghị, đề xuất với Lãnh đạo Khoa / Nhà trường..." class="w-full p-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"></textarea>
+            </div>
+
+            <!-- Mục II -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs sm:text-sm font-bold text-slate-800">II. Dự kiến nhiệm vụ trọng tâm tiếp theo và thời gian tới</label>
+                <span id="wc_s6" class="text-xs font-semibold text-slate-500">0 / 500 từ</span>
+              </div>
+              <textarea id="field_s6" rows="4" oninput="enforceWordLimit('field_s6', 'wc_s6')" placeholder="Nhập kế hoạch, nhiệm vụ trọng tâm dự kiến triển khai tiếp theo..." class="w-full p-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"></textarea>
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button
+              type="button"
+              onclick="savePersonalReport()"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-blue-800 to-indigo-800 hover:from-blue-900 hover:to-indigo-900 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2"
+            >
+              <span>💾</span>
+              <span>Lưu & Gửi Báo Cáo Lên Hệ Thống</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- BẢNG TỔNG HỢP KẾT QUẢ CÁ NHÂN TRONG KỲ -->
+        <div id="personalSummaryPreview" class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+          <h3 class="text-base font-extrabold text-slate-900">Bản Tổng Hợp Nội Dung Báo Cáo Cá Nhân</h3>
+          <div id="personalSummaryBody" class="space-y-3 text-sm text-slate-700"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: TỔNG HỢP CHUNG ĐƠN VỊ (CHỈ ADMIN) ==================== -->
+      <section id="tabUnit" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Kỳ tổng hợp đơn vị</label>
+              <select id="unitPeriodType" onchange="onUnitFilterChange()" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold">
+                <option value="day">Theo Ngày</option>
+                <option value="month" selected>Theo Tháng</option>
+                <option value="year">Theo Năm</option>
+              </select>
+            </div>
+
+            <div id="unitDayWrap" class="hidden">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Ngày</label>
+              <input id="unitDateInput" type="date" onchange="renderUnitView()" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold" />
+            </div>
+
+            <div id="unitMonthWrap">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tháng</label>
+              <input id="unitMonthInput" type="month" onchange="renderUnitView()" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold" />
+            </div>
+
+            <div id="unitYearWrap" class="hidden">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Năm</label>
+              <select id="unitYearInput" onchange="renderUnitView()" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold"></select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Lọc theo Bộ môn</label>
+              <select id="unitDeptFilter" onchange="renderUnitView()" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold">
+                <option value="ALL">Tất cả Bộ môn</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="printCurrentReport('unit')" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
+              <span>🖨️</span>
+              <span>In Tổng Hợp A4</span>
+            </button>
+            <button type="button" onclick="exportWordReport('unit')" class="px-3.5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1.5">
+              <span>📄</span>
+              <span>Xuất Word Toàn Khoa</span>
+            </button>
+            <button type="button" onclick="exportExcelReport('unit')" class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5">
+              <span>📗</span>
+              <span>Xuất Excel Toàn Khoa</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- THẺ CHỈ SỐ ĐƠN VỊ -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Tổng nhân sự Khoa</p>
+            <p id="statUnitTotalStaff" class="text-2xl font-extrabold text-slate-900 mt-1">24</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Quản trị & Giảng viên</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Số người đã gửi báo cáo</p>
+            <p id="statUnitSubmittedStaff" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Trong kỳ thống kê</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Tổng lượt phiếu báo cáo</p>
+            <p id="statUnitTotalReports" class="text-2xl font-extrabold text-blue-800 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Tất cả thành viên</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Tỷ lệ hoàn thành</p>
+            <p id="statUnitRate" class="text-2xl font-extrabold text-amber-600 mt-1">0%</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Cán bộ có phát sinh dữ liệu</p>
+          </div>
+        </div>
+
+        <!-- BIỂU ĐỒ ĐƠN VỊ -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">📊 Biểu Đồ Thống Kê Khối Lượng Công Tác Toàn Khoa Luật</h3>
+          <div class="h-64 w-full">
+            <canvas id="unitChart"></canvas>
+          </div>
+        </div>
+
+        <!-- BẢNG TỔNG HỢP TỪNG THÀNH VIÊN -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">Chi Tiết Báo Cáo Của Từng Thành Viên</h3>
+            <span class="text-xs text-slate-500">Bấm "Xem chi tiết" để đọc đầy đủ 6 mục của từng người</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 text-xs uppercase">
+                  <th class="p-3 border-b">STT</th>
+                  <th class="p-3 border-b">Họ và tên</th>
+                  <th class="p-3 border-b">Bộ môn / Chức vụ</th>
+                  <th class="p-3 border-b text-center">Số phiếu</th>
+                  <th class="p-3 border-b text-center">Tổng từ</th>
+                  <th class="p-3 border-b">Cập nhật cuối</th>
+                  <th class="p-3 border-b text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="unitMembersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: QUẢN LÝ NHÂN SỰ (CHỈ ADMIN) ==================== -->
+      <section id="tabAdminUsers" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Danh Sách Tài Khoản & Nhân Sự Khoa Luật</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Quản trị viên có thể sửa thông tin cá nhân, đổi mật khẩu, thêm mới hoặc xem lịch sử đăng nhập từng người.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openUserFormModal(null)" class="px-3.5 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <span>➕</span>
+              <span>Thêm Thành Viên</span>
+            </button>
+            <button type="button" onclick="backupUsersJson()" class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <span>💾</span>
+              <span>Sao Lưu DS Nhân Sự</span>
+            </button>
+            <label class="px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer">
+              <span>📂</span>
+              <span>Nạp Từ Tệp Sao Lưu</span>
+              <input type="file" accept=".json" onchange="restoreUsersJson(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 text-xs uppercase">
+                  <th class="p-3 border-b">Mã / Role</th>
+                  <th class="p-3 border-b">Họ và tên</th>
+                  <th class="p-3 border-b">Chức danh & Bộ môn</th>
+                  <th class="p-3 border-b">Tài khoản & Mật khẩu</th>
+                  <th class="p-3 border-b">Đăng nhập gần nhất & Thiết bị</th>
+                  <th class="p-3 border-b text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: NHẬT KÝ ĐĂNG NHẬP & THIẾT BỊ (CHỈ ADMIN) ==================== -->
+      <section id="tabLoginLogs" class="hidden space-y-5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Tổng lượt đăng nhập</p>
+            <p id="logStatTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Điện thoại iOS (iPhone/iPad)</p>
+            <p id="logStatIOS" class="text-2xl font-extrabold text-blue-700 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Điện thoại Android</p>
+            <p id="logStatAndroid" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Máy tính (Windows / macOS)</p>
+            <p id="logStatDesktop" class="text-2xl font-extrabold text-indigo-700 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Lọc theo tài khoản</label>
+              <select id="logUserFilter" onchange="renderLoginLogsView()" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold">
+                <option value="ALL">Tất cả thành viên</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Lọc theo thiết bị</label>
+              <select id="logDeviceFilter" onchange="renderLoginLogsView()" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold">
+                <option value="ALL">Tất cả thiết bị</option>
+                <option value="iOS">iPhone / iPad (iOS)</option>
+                <option value="Android">Điện thoại Android</option>
+                <option value="Desktop">Máy tính (Windows / macOS)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportLogsCsv()" class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5">
+              <span>📥</span>
+              <span>Xuất Nhật Ký (.csv)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 text-xs uppercase">
+                  <th class="p-3 border-b">Thời gian đăng nhập</th>
+                  <th class="p-3 border-b">Họ tên & Tài khoản</th>
+                  <th class="p-3 border-b">Loại thiết bị & Hệ điều hành</th>
+                  <th class="p-3 border-b">Trình duyệt / Ứng dụng</th>
+                  <th class="p-3 border-b">Màn hình</th>
+                </tr>
+              </thead>
+              <tbody id="loginLogsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= MODAL XEM CHI TIẾT BÁO CÁO THÀNH VIÊN ================= -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 sm:p-6 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="detailModalTitle" class="font-extrabold text-base sm:text-lg">Chi Tiết Báo Cáo</h3>
+          <p id="detailModalSubtitle" class="text-xs text-slate-300 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeModal('detailModal')" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="detailModalBody" class="p-4 sm:p-6 overflow-y-auto space-y-4 text-sm text-slate-700 custom-scrollbar"></div>
+      <div class="p-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button type="button" onclick="closeModal('detailModal')" class="px-5 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL THÊM / SỬA NHÂN SỰ (ADMIN) ================= -->
+  <div id="userFormModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="p-5 bg-blue-900 text-white flex items-center justify-between">
+        <h3 id="userFormModalTitle" class="font-extrabold text-base sm:text-lg">Chỉnh Sửa Thông Tin Nhân Sự</h3>
+        <button type="button" onclick="closeModal('userFormModal')" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="saveUserForm(event)" class="p-5 space-y-4">
+        <input type="hidden" id="editUserId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Mã cán bộ</label>
+            <input id="editUserCode" type="text" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Vai trò hệ thống</label>
+            <select id="editUserRole" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50">
+              <option value="member">Thành viên / Giảng viên</option>
+              <option value="admin">Quản trị viên (Admin)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Họ và tên đầy đủ</label>
+          <input id="editUserName" type="text" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Chức danh / Học vị</label>
+            <input id="editUserTitle" type="text" placeholder="VD: TS. Giảng viên chính" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Bộ môn / Đơn vị</label>
+            <input id="editUserDept" type="text" placeholder="VD: Bộ môn Luật Dân sự" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tên đăng nhập</label>
+            <input id="editUserUsername" type="text" autocapitalize="none" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-amber-50/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Mật khẩu đăng nhập</label>
+            <input id="editUserPassword" type="text" autocapitalize="none" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-amber-50/40" />
+          </div>
+        </div>
+
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('userFormModal')" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">Hủy</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold shadow">Lưu & Đồng Bộ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL ĐỔI MẬT KHẨU CÁ NHÂN ================= -->
+  <div id="changePwdModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="p-5 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Đổi Mật Khẩu Cá Nhân</h3>
+        <button type="button" onclick="closeModal('changePwdModal')" class="w-8 h-8 rounded-xl bg-white/10">✕</button>
+      </div>
+      <form onsubmit="submitChangeMyPassword(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Mật khẩu mới</label>
+          <input id="newMyPassword" type="text" autocapitalize="none" required minlength="3" placeholder="Nhập mật khẩu mới..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('changePwdModal')" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-800 text-white text-xs font-bold">Cập Nhật Mật Khẩu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- VÙNG IN ẤN A4 ẨN -->
+  <div id="printArea" class="hidden"></div>
+
+  <!-- ================= MÃ JAVASCRIPT CHÍNH ================= -->
+  <script>
+    // ĐƯỜNG LINK MÁY CHỦ GOOGLE APPS SCRIPT ĐÃ ĐƯỢC GẮN CỐ ĐỊNH
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycby1ppLRb262m-SaL6D50PXLX9oLp_M63FClAxm2X0ks-2fyfMMLefadipkkEs2Jx6igVA/exec';
+
+    const STORAGE_KEYS = {
+      USERS: 'kl_users_v3',
+      REPORTS: 'kl_reports_v3',
+      LOGS: 'kl_logs_v3',
+      SESSION: 'kl_session_v3'
+    };
+
+    const SECTION_LABELS = [
+      { key: 's1', title: '1. Công tác giảng dạy', short: 'Giảng dạy' },
+      { key: 's2', title: '2. Công tác nghiên cứu khoa học', short: 'NCKH' },
+      { key: 's3', title: '3. Công tác khác', short: 'Công tác khác' },
+      { key: 's4', title: '4. Khó khăn, vướng mắc', short: 'Khó khăn' },
+      { key: 's5', title: '5. Kiến nghị, đề xuất', short: 'Kiến nghị' },
+      { key: 's6', title: 'II. Dự kiến nhiệm vụ trọng tâm tiếp theo và thời gian tới', short: 'Kế hoạch tới' }
+    ];
+
+    // DANH SÁCH MẶC ĐỊNH (QUẢN TRỊ VIÊN TRẦN VĂN SƠN + 23 CÁN BỘ KHOA LUẬT)
+    const DEFAULT_USERS = [
+      {
+        id: 'admin_1',
+        code: 'KL-ADMIN',
+        name: 'Trần Văn Sơn',
+        title: 'Quản trị viên Hệ thống',
+        dept: 'Khoa Luật',
+        username: 'admin',
+        password: '123',
+        role: 'admin'
+      },
+      ...Array.from({ length: 23 }, (_, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        const depts = [
+          'Bộ môn Luật Hành chính - Nhà nước',
+          'Bộ môn Luật Dân sự',
+          'Bộ môn Luật Hình sự',
+          'Bộ môn Luật Kinh tế - Quốc tế'
+        ];
+        return {
+          id: 'gv_' + num,
+          code: 'KL-' + num,
+          name: 'Giảng viên ' + num,
+          title: 'Giảng viên',
+          dept: depts[idx % depts.length],
+          username: 'gv' + num,
+          password: '123',
+          role: 'member'
+        };
+      })
+    ];
+
+    let appState = {
+      users: [],
+      reports: {},
+      logs: [],
+      currentUser: null
+    };
+
+    let personalChartInstance = null;
+    let unitChartInstance = null;
+
+    // BẢO VỆ BỘ NHỚ TRÌNH DUYỆT TRÊN SAFARI / ZALO IN-APP
+    function safeGetStorage(key) {
+      try {
+        return localStorage.getItem(key) || sessionStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {}
+      try {
+        sessionStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
+    function safeRemoveStorage(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+      try { sessionStorage.removeItem(key); } catch (e) {}
+    }
+
+    function showToast(msg, icon = '✅') {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    function copyCurrentUrl() {
+      const url = window.location.href;
+      const temp = document.createElement('input');
+      temp.value = url;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Đã sao chép đường link! Hãy dán vào Safari hoặc Chrome.', '📋');
+    }
+
+    // KHỞI TẠO DỮ LIỆU BAN ĐẦU
+    function loadLocalData() {
+      try {
+        const uStr = safeGetStorage(STORAGE_KEYS.USERS);
+        const rStr = safeGetStorage(STORAGE_KEYS.REPORTS);
+        const lStr = safeGetStorage(STORAGE_KEYS.LOGS);
+        appState.users = uStr ? JSON.parse(uStr) : JSON.parse(JSON.stringify(DEFAULT_USERS));
+        if (!Array.isArray(appState.users) || appState.users.length === 0) {
+          appState.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+        }
+        appState.reports = rStr ? JSON.parse(rStr) : {};
+        appState.logs = lStr ? JSON.parse(lStr) : [];
+      } catch (e) {
+        appState.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+        appState.reports = {};
+        appState.logs = [];
+      }
+    }
+
+    function saveLocalData() {
+      safeSetStorage(STORAGE_KEYS.USERS, JSON.stringify(appState.users));
+      safeSetStorage(STORAGE_KEYS.REPORTS, JSON.stringify(appState.reports));
+      safeSetStorage(STORAGE_KEYS.LOGS, JSON.stringify(appState.logs));
+    }
+
+    // ĐỒNG BỘ VỚI GOOGLE APPS SCRIPT (GOOGLE SHEETS)
+    async function syncFromServer(notify = false) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(GAS_API_URL + '?action=read&t=' + Date.now(), {
+          method: 'GET',
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        if (data && Array.isArray(data.users) && data.users.length > 0) {
+          // Gộp danh sách từ máy chủ (ưu tiên bản cập nhật trên máy chủ)
+          const map = new Map();
+          appState.users.forEach(u => map.set(u.id, u));
+          data.users.forEach(u => map.set(u.id, u));
+          appState.users = Array.from(map.values());
+        } else if (data && Array.isArray(data.users) && data.users.length === 0) {
+          // Lần đầu tiên sheet trống -> đẩy danh sách mặc định lên sheet
+          for (const u of appState.users) {
+            pushToServer('user', u.id, u);
+          }
+        }
+
+        if (data && data.reports && typeof data.reports === 'object') {
+          for (const uid of Object.keys(data.reports)) {
+            if (!appState.reports[uid]) appState.reports[uid] = {};
+            Object.assign(appState.reports[uid], data.reports[uid]);
+          }
+        }
+
+        if (data && Array.isArray(data.logs) && data.logs.length > 0) {
+          const logMap = new Map();
+          appState.logs.forEach(l => logMap.set(l.id, l));
+          data.logs.forEach(l => logMap.set(l.id, l));
+          appState.logs = Array.from(logMap.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        }
+
+        saveLocalData();
+        updateCloudUI(true);
+
+        if (appState.currentUser) {
+          const refreshedUser = appState.users.find(u => u.id === appState.currentUser.id);
+          if (refreshedUser) appState.currentUser = refreshedUser;
+          refreshAllActiveViews();
+        }
+        if (notify) showToast('Đã đồng bộ dữ liệu mới nhất từ máy chủ!', '🔄');
+      } catch (err) {
+        updateCloudUI(false);
+        if (notify) showToast('Đang dùng dữ liệu ngoại tuyến trên thiết bị.', '⚠️');
+      }
+    }
+
+    async function pushToServer(type, key, dataObj, isDelete = false) {
+      try {
+        await fetch(GAS_API_URL + '?action=write', {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            type: type,
+            key: key,
+            data: dataObj,
+            delete: isDelete
+          })
+        });
+        updateCloudUI(true);
+      } catch (e) {
+        updateCloudUI(false);
+      }
+    }
+
+    function updateCloudUI(online) {
+      const pill = document.getElementById('cloudStatusPill');
+      const text = document.getElementById('cloudStatusText');
+      if (!pill || !text) return;
+      if (online) {
+        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        text.textContent = 'Đồng bộ trực tuyến';
+      } else {
+        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30';
+        text.textContent = 'Lưu cục bộ (Offline)';
+      }
+    }
+
+    // NHẬN DIỆN THIẾT BỊ & TRÌNH DUYỆT (iOS / ANDROID / WINDOWS / MAC / ZALO)
+    function detectDeviceInfo() {
+      const ua = navigator.userAgent || '';
+      let deviceType = 'Desktop';
+      let osName = 'Máy tính';
+
+      if (/iPad|Tablet|PlayBook/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+        deviceType = 'iOS';
+        osName = 'iPad (iPadOS)';
+      } else if (/iPhone|iPod/i.test(ua)) {
+        deviceType = 'iOS';
+        osName = 'Điện thoại iPhone (iOS)';
+      } else if (/Android/i.test(ua)) {
+        deviceType = 'Android';
+        osName = 'Điện thoại Android';
+      } else if (/Windows/i.test(ua)) {
+        deviceType = 'Desktop';
+        osName = 'Máy tính Windows';
+      } else if (/Mac OS X/i.test(ua)) {
+        deviceType = 'Desktop';
+        osName = 'Máy tính macOS';
+      }
+
+      let browserName = 'Trình duyệt Web';
+      if (/Zalo/i.test(ua)) browserName = 'Ứng dụng Zalo (In-App)';
+      else if (/CriOS|Chrome/i.test(ua) && !/Edg/i.test(ua)) browserName = 'Google Chrome';
+      else if (/Safari/i.test(ua) && !/Chrome|CriOS/i.test(ua)) browserName = 'Apple Safari';
+      else if (/Edg/i.test(ua)) browserName = 'Microsoft Edge';
+      else if (/SamsungBrowser/i.test(ua)) browserName = 'Samsung Internet';
+      else if (/Firefox|FxiOS/i.test(ua)) browserName = 'Mozilla Firefox';
+
+      const screenRes = `${window.screen.width}x${window.screen.height}`;
+      return { deviceType, osName, browserName, screenRes };
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('loginPassword');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    // XỬ LÝ ĐĂNG NHẬP
+    async function handleLogin(e) {
+      if (e) e.preventDefault();
+      const usernameInput = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const passwordInput = document.getElementById('loginPassword').value.trim();
+      const errBox = document.getElementById('loginErrorBox');
+      const btn = document.getElementById('loginSubmitBtn');
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Đang kiểm tra tài khoản...</span>';
+
+      // Thử cập nhật danh sách tài khoản mới nhất từ máy chủ trong tối đa 2.5s
+      try {
+        await Promise.race([
+          syncFromServer(false),
+          new Promise(resolve => setTimeout(resolve, 2500))
+        ]);
+      } catch (err) {}
+
+      const matchedUser = appState.users.find(
+        u => String(u.username || '').trim().toLowerCase() === usernameInput && String(u.password || '').trim() === passwordInput
+      );
+
+      btn.disabled = false;
+      btn.innerHTML = '<span>Đăng Nhập Hệ Thống</span><span>&rarr;</span>';
+
+      if (!matchedUser) {
+        errBox.textContent = 'Sai tên đăng nhập hoặc mật khẩu. Vui lòng kiểm tra lại (lưu ý tắt viết hoa chữ cái đầu trên điện thoại).';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      appState.currentUser = matchedUser;
+      safeSetStorage(STORAGE_KEYS.SESSION, matchedUser.id);
+      recordUserLoginEvent(matchedUser);
+      enterWorkspace();
+      showToast(`Chào mừng ${matchedUser.name} đã đăng nhập!`, '👋');
+    }
+
+    function recordUserLoginEvent(user) {
+      const info = detectDeviceInfo();
+      const now = new Date();
+      const timeStr = now.toLocaleString('vi-VN', {
+        hour12: false,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      const logItem = {
+        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        userId: user.id,
+        userName: user.name,
+        username: user.username,
+        role: user.role,
+        timeStr: timeStr,
+        ts: now.getTime(),
+        deviceType: info.deviceType,
+        osName: info.osName,
+        browserName: info.browserName,
+        screenRes: info.screenRes
+      };
+
+      appState.logs.unshift(logItem);
+      if (appState.logs.length > 500) appState.logs = appState.logs.slice(0, 500);
+      saveLocalData();
+      pushToServer('log', logItem.id, logItem);
+    }
+
+    function handleLogout() {
+      appState.currentUser = null;
+      safeRemoveStorage(STORAGE_KEYS.SESSION);
+      document.getElementById('workspaceScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function enterWorkspace() {
+      const user = appState.currentUser;
+      if (!user) return;
+
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('workspaceScreen').classList.remove('hidden');
+
+      document.getElementById('currentUserSubtitle').textContent =
+        `${user.name} (${user.title || 'Cán bộ'} - ${user.dept || 'Khoa Luật'})`;
+
+      const isAdmin = user.role === 'admin';
+      document.getElementById('navUnitBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('navAdminUsersBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('navLoginLogsBtn').classList.toggle('hidden', !isAdmin);
+
+      initDatePickers();
+      switchMainTab('personal');
+    }
+
+    function initDatePickers() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+
+      const pDate = document.getElementById('personalDateInput');
+      const pMonth = document.getElementById('personalMonthInput');
+      const uDate = document.getElementById('unitDateInput');
+      const uMonth = document.getElementById('unitMonthInput');
+
+      if (!pDate.value) pDate.value = `${yyyy}-${mm}-${dd}`;
+      if (!pMonth.value) pMonth.value = `${yyyy}-${mm}`;
+      if (!uDate.value) uDate.value = `${yyyy}-${mm}-${dd}`;
+      if (!uMonth.value) uMonth.value = `${yyyy}-${mm}`;
+
+      const years = [yyyy - 1, yyyy, yyyy + 1];
+      ['personalYearInput', 'unitYearInput'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (sel.options.length === 0) {
+          years.forEach(y => {
+            const opt = document.createElement('option');
+            opt.value = String(y);
+            opt.textContent = 'Năm ' + y;
+            if (y === yyyy) opt.selected = true;
+            sel.appendChild(opt);
+          });
+        }
+      });
+    }
+
+    function switchMainTab(tabName) {
+      const isAdmin = appState.currentUser && appState.currentUser.role === 'admin';
+      if (!isAdmin && tabName !== 'personal') {
+        tabName = 'personal';
+      }
+
+      const tabs = ['personal', 'unit', 'adminUsers', 'loginLogs'];
+      const btnMap = {
+        personal: 'navPersonalBtn',
+        unit: 'navUnitBtn',
+        adminUsers: 'navAdminUsersBtn',
+        loginLogs: 'navLoginLogsBtn'
+      };
+      const secMap = {
+        personal: 'tabPersonal',
+        unit: 'tabUnit',
+        adminUsers: 'tabAdminUsers',
+        loginLogs: 'tabLoginLogs'
+      };
+
+      tabs.forEach(t => {
+        const btn = document.getElementById(btnMap[t]);
+        const sec = document.getElementById(secMap[t]);
+        if (t === tabName) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('bg-white/10', 'text-blue-100');
+          sec.classList.remove('hidden');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('bg-white/10', 'text-blue-100');
+          sec.classList.add('hidden');
+        }
+      });
+
+      refreshAllActiveViews();
+    }
+
+    function refreshAllActiveViews() {
+      renderPersonalView();
+      if (appState.currentUser && appState.currentUser.role === 'admin') {
+        renderUnitView();
+        renderAdminUsersTable();
+        renderLoginLogsView();
+      }
+    }
+
+    // ĐẾM TỪ & GIỚI HẠN 500 TỪ / MỤC
+    function countWords(text) {
+      const cleaned = String(text || '').trim();
+      if (!cleaned) return 0;
+      return cleaned.split(/\s+/).length;
+    }
+
+    function enforceWordLimit(textareaId, counterId) {
+      const ta = document.getElementById(textareaId);
+      const counter = document.getElementById(counterId);
+      let words = String(ta.value || '').trim().split(/\s+/).filter(Boolean);
+      if (words.length > 500) {
+        ta.value = words.slice(0, 500).join(' ');
+        words = words.slice(0, 500);
+        showToast('Mỗi mục chỉ được nhập tối đa 500 từ!', '⚠️');
+      }
+      counter.textContent = `${words.length} / 500 từ`;
+      counter.className = words.length >= 480
+        ? 'text-xs font-bold text-rose-600'
+        : 'text-xs font-semibold text-slate-500';
+    }
+
+    function onPeriodFilterChange() {
+      const mode = document.getElementById('personalPeriodType').value;
+      document.getElementById('dayPickerWrap').classList.toggle('hidden', mode !== 'day');
+      document.getElementById('monthPickerWrap').classList.toggle('hidden', mode !== 'month');
+      document.getElementById('yearPickerWrap').classList.toggle('hidden', mode !== 'year');
+      document.getElementById('personalDayEditorCard').classList.toggle('hidden', mode !== 'day');
+      renderPersonalView();
+    }
+
+    function getFilteredReportsForUser(userId, mode, dateVal, monthVal, yearVal) {
+      const userReports = appState.reports[userId] || {};
+      const list = [];
+      Object.keys(userReports).sort().forEach(dKey => {
+        if (mode === 'day' && dKey === dateVal) list.push(userReports[dKey]);
+        else if (mode === 'month' && dKey.startsWith(monthVal)) list.push(userReports[dKey]);
+        else if (mode === 'year' && dKey.startsWith(yearVal)) list.push(userReports[dKey]);
+      });
+      return list;
+    }
+
+    function renderPersonalView() {
+      const user = appState.currentUser;
+      if (!user) return;
+
+      const mode = document.getElementById('personalPeriodType').value;
+      const dateVal = document.getElementById('personalDateInput').value;
+      const monthVal = document.getElementById('personalMonthInput').value;
+      const yearVal = document.getElementById('personalYearInput').value;
+
+      if (mode === 'day') {
+        document.getElementById('editorDateLabel').textContent = dateVal.split('-').reverse().join('/');
+        const existing = (appState.reports[user.id] && appState.reports[user.id][dateVal]) || {};
+        SECTION_LABELS.forEach((sec, i) => {
+          const idx = i + 1;
+          const field = document.getElementById('field_s' + idx);
+          field.value = existing[sec.key] || '';
+          enforceWordLimit('field_s' + idx, 'wc_s' + idx);
+        });
+        document.getElementById('statPersonalSaveState').textContent = existing.updatedAt ? 'Đã lưu' : 'Chưa nhập';
+      } else {
+        document.getElementById('statPersonalSaveState').textContent = 'Chế độ tổng hợp';
+      }
+
+      const reports = getFilteredReportsForUser(user.id, mode, dateVal, monthVal, yearVal);
+      document.getElementById('statPersonalDays').textContent = reports.length;
+
+      const wordTotals = { s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0 };
+      let totalWordsAll = 0;
+
+      reports.forEach(rep => {
+        SECTION_LABELS.forEach(sec => {
+          const w = countWords(rep[sec.key]);
+          wordTotals[sec.key] += w;
+          totalWordsAll += w;
+        });
+      });
+
+      document.getElementById('statPersonalWords').textContent = totalWordsAll;
+
+      let topSec = SECTION_LABELS[0].short;
+      let maxW = -1;
+      SECTION_LABELS.forEach(sec => {
+        if (wordTotals[sec.key] > maxW) {
+          maxW = wordTotals[sec.key];
+          topSec = sec.short;
+        }
+      });
+      document.getElementById('statPersonalTopSection').textContent = maxW > 0 ? topSec : 'Chưa có dữ liệu';
+
+      // VẼ BIỂU ĐỒ CÁ NHÂN
+      const ctx = document.getElementById('personalChart').getContext('2d');
+      if (personalChartInstance) personalChartInstance.destroy();
+      personalChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: SECTION_LABELS.map(s => s.short),
+          datasets: [{
+            label: 'Số từ kê khai',
+            data: SECTION_LABELS.map(s => wordTotals[s.key]),
+            backgroundColor: ['#1e3a8a', '#4338ca', '#0f766e', '#d97706', '#dc2626', '#2563eb'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      // HIỂN THỊ BẢN TỔNG HỢP CÁ NHÂN
+      const summaryBody = document.getElementById('personalSummaryBody');
+      if (reports.length === 0) {
+        summaryBody.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 text-slate-500 text-center">Chưa có dữ liệu báo cáo trong kỳ đã chọn.</div>`;
+        return;
+      }
+
+      summaryBody.innerHTML = SECTION_LABELS.map(sec => {
+        const lines = reports
+          .filter(r => r[sec.key] && r[sec.key].trim())
+          .map(r => `<div class="mb-1.5"><span class="font-bold text-blue-900">[${r.date.split('-').reverse().join('/')}]:</span> ${escapeHtml(r[sec.key])}</div>`)
+          .join('');
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">${sec.title}</div>
+            <div class="text-slate-700 leading-relaxed">${lines || '<span class="italic text-slate-400">Không có nội dung</span>'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function savePersonalReport() {
+      const user = appState.currentUser;
+      if (!user) return;
+      const dateVal = document.getElementById('personalDateInput').value;
+      if (!dateVal) {
+        showToast('Vui lòng chọn ngày báo cáo!', '⚠️');
+        return;
+      }
+
+      const reportObj = {
+        userId: user.id,
+        userName: user.name,
+        userDept: user.dept,
+        date: dateVal,
+        s1: document.getElementById('field_s1').value.trim(),
+        s2: document.getElementById('field_s2').value.trim(),
+        s3: document.getElementById('field_s3').value.trim(),
+        s4: document.getElementById('field_s4').value.trim(),
+        s5: document.getElementById('field_s5').value.trim(),
+        s6: document.getElementById('field_s6').value.trim(),
+        updatedAt: new Date().toLocaleString('vi-VN')
+      };
+
+      if (!appState.reports[user.id]) appState.reports[user.id] = {};
+      appState.reports[user.id][dateVal] = reportObj;
+      saveLocalData();
+
+      // Đẩy lên Google Sheets để Admin xem ngay
+      pushToServer('report', `${user.id}_${dateVal}`, reportObj);
+      renderPersonalView();
+      showToast('Đã lưu báo cáo và gửi tự động về Quản trị viên!', '✅');
+    }
+
+    // ==================== TỔNG HỢP ĐƠN VỊ (ADMIN) ====================
+    function onUnitFilterChange() {
+      const mode = document.getElementById('unitPeriodType').value;
+      document.getElementById('unitDayWrap').classList.toggle('hidden', mode !== 'day');
+      document.getElementById('unitMonthWrap').classList.toggle('hidden', mode !== 'month');
+      document.getElementById('unitYearWrap').classList.toggle('hidden', mode !== 'year');
+      renderUnitView();
+    }
+
+    function renderUnitView() {
+      const mode = document.getElementById('unitPeriodType').value;
+      const dateVal = document.getElementById('unitDateInput').value;
+      const monthVal = document.getElementById('unitMonthInput').value;
+      const yearVal = document.getElementById('unitYearInput').value;
+
+      // Cập nhật bộ lọc bộ môn
+      const deptSel = document.getElementById('unitDeptFilter');
+      const currentDept = deptSel.value || 'ALL';
+      const depts = Array.from(new Set(appState.users.map(u => u.dept).filter(Boolean)));
+      deptSel.innerHTML = `<option value="ALL">Tất cả Bộ môn (${appState.users.length} người)</option>` +
+        depts.map(d => `<option value="${escapeHtml(d)}" ${d === currentDept ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('');
+
+      const filteredUsers = currentDept === 'ALL'
+        ? appState.users
+        : appState.users.filter(u => u.dept === currentDept);
+
+      let submittedUsersCount = 0;
+      let totalReportsCount = 0;
+      const unitWordTotals = { s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0 };
+
+      const rowsHtml = filteredUsers.map((u, idx) => {
+        const reps = getFilteredReportsForUser(u.id, mode, dateVal, monthVal, yearVal);
+        let uWords = 0;
+        let lastUpdate = '—';
+        reps.forEach(r => {
+          SECTION_LABELS.forEach(sec => {
+            const w = countWords(r[sec.key]);
+            uWords += w;
+            unitWordTotals[sec.key] += w;
+          });
+          if (r.updatedAt) lastUpdate = r.updatedAt;
+        });
+
+        if (reps.length > 0 && uWords > 0) {
+          submittedUsersCount++;
+          totalReportsCount += reps.length;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-semibold text-slate-500">${idx + 1}</td>
+            <td class="p-3">
+              <div class="font-bold text-slate-900">${escapeHtml(u.name)}</div>
+              <div class="text-xs text-slate-400">${escapeHtml(u.code || '')}</div>
+            </td>
+            <td class="p-3 text-xs text-slate-600">
+              <div>${escapeHtml(u.title || '')}</div>
+              <div class="text-slate-400">${escapeHtml(u.dept || '')}</div>
+            </td>
+            <td class="p-3 text-center">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${reps.length > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+                ${reps.length}
+              </span>
+            </td>
+            <td class="p-3 text-center font-bold text-blue-900">${uWords}</td>
+            <td class="p-3 text-xs text-slate-500">${escapeHtml(lastUpdate)}</td>
+            <td class="p-3 text-right">
+              <button type="button" onclick="openMemberDetailModal('${u.id}')" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold">
+                Xem chi tiết
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('unitMembersTableBody').innerHTML = rowsHtml;
+      document.getElementById('statUnitTotalStaff').textContent = filteredUsers.length;
+      document.getElementById('statUnitSubmittedStaff').textContent = submittedUsersCount;
+      document.getElementById('statUnitTotalReports').textContent = totalReportsCount;
+      const rate = filteredUsers.length > 0 ? Math.round((submittedUsersCount / filteredUsers.length) * 100) : 0;
+      document.getElementById('statUnitRate').textContent = rate + '%';
+
+      const ctx = document.getElementById('unitChart').getContext('2d');
+      if (unitChartInstance) unitChartInstance.destroy();
+      unitChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: SECTION_LABELS.map(s => s.short),
+          datasets: [{
+            label: 'Tổng số từ toàn Khoa',
+            data: SECTION_LABELS.map(s => unitWordTotals[s.key]),
+            backgroundColor: '#1e3a8a',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    function openMemberDetailModal(userId) {
+      const user = appState.users.find(u => u.id === userId);
+      if (!user) return;
+      const mode = document.getElementById('unitPeriodType').value;
+      const dateVal = document.getElementById('unitDateInput').value;
+      const monthVal = document.getElementById('unitMonthInput').value;
+      const yearVal = document.getElementById('unitYearInput').value;
+
+      const reps = getFilteredReportsForUser(user.id, mode, dateVal, monthVal, yearVal);
+      document.getElementById('detailModalTitle').textContent = `Báo Cáo Công Tác: ${user.name}`;
+      document.getElementById('detailModalSubtitle').textContent = `${user.title || ''} - ${user.dept || ''} (${reps.length} phiếu báo cáo)`;
+
+      const body = document.getElementById('detailModalBody');
+      if (reps.length === 0) {
+        body.innerHTML = `<div class="p-6 text-center text-slate-500">Thành viên này chưa có dữ liệu báo cáo trong kỳ đang chọn.</div>`;
+      } else {
+        body.innerHTML = SECTION_LABELS.map(sec => {
+          const content = reps
+            .filter(r => r[sec.key] && r[sec.key].trim())
+            .map(r => `<p class="mb-2"><strong class="text-blue-900">[Ngày ${r.date.split('-').reverse().join('/')}]:</strong> ${escapeHtml(r[sec.key])}</p>`)
+            .join('');
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900 mb-1.5">${sec.title}</div>
+              <div>${content || '<span class="italic text-slate-400">Không có nội dung</span>'}</div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    // ==================== QUẢN LÝ NHÂN SỰ (ADMIN) ====================
+    function renderAdminUsersTable() {
+      const tbody = document.getElementById('adminUsersTableBody');
+      tbody.innerHTML = appState.users.map(u => {
+        const lastLog = appState.logs.find(l => l.userId === u.id);
+        const lastLoginHtml = lastLog
+          ? `<div class="text-xs font-semibold text-slate-800">${escapeHtml(lastLog.timeStr)}</div>
+             <div class="text-[11px] text-slate-500">${escapeHtml(lastLog.osName)} • ${escapeHtml(lastLog.browserName)}</div>`
+          : `<span class="text-xs text-slate-400 italic">Chưa ghi nhận</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3">
+              <div class="font-bold text-xs text-slate-700">${escapeHtml(u.code || '')}</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">
+                ${u.role === 'admin' ? 'QUẢN TRỊ VIÊN' : 'THÀNH VIÊN'}
+              </span>
+            </td>
+            <td class="p-3 font-bold text-slate-900">${escapeHtml(u.name)}</td>
+            <td class="p-3 text-xs text-slate-600">
+              <div>${escapeHtml(u.title || '')}</div>
+              <div class="text-slate-400">${escapeHtml(u.dept || '')}</div>
+            </td>
+            <td class="p-3 text-xs">
+              <div>TK: <strong class="text-blue-900">${escapeHtml(u.username)}</strong></div>
+              <div>MK: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">${escapeHtml(u.password)}</code></div>
+            </td>
+            <td class="p-3">${lastLoginHtml}</td>
+            <td class="p-3 text-right space-x-1 whitespace-nowrap">
+              <button type="button" onclick="viewUserLoginHistory('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold">
+                Lịch sử
+              </button>
+              <button type="button" onclick="openUserFormModal('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold">
+                Sửa
+              </button>
+              ${u.role !== 'admin' ? `
+                <button type="button" onclick="deleteUser('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+                  Xóa
+                </button>
+              ` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openUserFormModal(userId) {
+      const user = userId ? appState.users.find(u => u.id === userId) : null;
+      document.getElementById('userFormModalTitle').textContent = user ? 'Sửa Thông Tin Cá Nhân' : 'Thêm Thành Viên Mới';
+      document.getElementById('editUserId').value = user ? user.id : '';
+      document.getElementById('editUserCode').value = user ? user.code : 'KL-' + String(appState.users.length).padStart(2, '0');
+      document.getElementById('editUserRole').value = user ? user.role : 'member';
+      document.getElementById('editUserName').value = user ? user.name : '';
+      document.getElementById('editUserTitle').value = user ? user.title : 'Giảng viên';
+      document.getElementById('editUserDept').value = user ? user.dept : 'Khoa Luật';
+      document.getElementById('editUserUsername').value = user ? user.username : '';
+      document.getElementById('editUserPassword').value = user ? user.password : '123';
+      document.getElementById('userFormModal').classList.remove('hidden');
+    }
+
+    function saveUserForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('editUserId').value || ('user_' + Date.now());
+      const username = document.getElementById('editUserUsername').value.trim();
+
+      const dup = appState.users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.id !== id);
+      if (dup) {
+        showToast('Tên đăng nhập này đã tồn tại!', '⚠️');
+        return;
+      }
+
+      const userObj = {
+        id: id,
+        code: document.getElementById('editUserCode').value.trim(),
+        role: document.getElementById('editUserRole').value,
+        name: document.getElementById('editUserName').value.trim(),
+        title: document.getElementById('editUserTitle').value.trim(),
+        dept: document.getElementById('editUserDept').value.trim(),
+        username: username,
+        password: document.getElementById('editUserPassword').value.trim()
+      };
+
+      const idx = appState.users.findIndex(u => u.id === id);
+      if (idx >= 0) appState.users[idx] = userObj;
+      else appState.users.push(userObj);
+
+      if (appState.currentUser && appState.currentUser.id === id) {
+        appState.currentUser = userObj;
+        document.getElementById('currentUserSubtitle').textContent =
+          `${userObj.name} (${userObj.title || 'Cán bộ'} - ${userObj.dept || 'Khoa Luật'})`;
+      }
+
+      saveLocalData();
+      pushToServer('user', userObj.id, userObj);
+      closeModal('userFormModal');
+      renderAdminUsersTable();
+      showToast('Đã lưu thông tin nhân sự và đồng bộ máy chủ!', '✅');
+    }
+
+    function deleteUser(userId) {
+      const idx = appState.users.findIndex(u => u.id === userId);
+      if (idx < 0) return;
+      const removed = appState.users[idx];
+      appState.users.splice(idx, 1);
+      saveLocalData();
+      pushToServer('user', userId, removed, true);
+      renderAdminUsersTable();
+      showToast(`Đã xóa tài khoản ${removed.name}`, '🗑️');
+    }
+
+    function backupUsersJson() {
+      const blob = new Blob([JSON.stringify(appState.users, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Danh_Sach_Nhan_Su_Khoa_Luat_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Đã tải về tệp sao lưu danh sách nhân sự!', '💾');
+    }
+
+    function restoreUsersJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Invalid');
+          appState.users = parsed;
+          saveLocalData();
+          parsed.forEach(u => pushToServer('user', u.id, u));
+          renderAdminUsersTable();
+          showToast(`Đã khôi phục ${parsed.length} tài khoản và đồng bộ máy chủ!`, '✅');
+        } catch (err) {
+          showToast('Tệp sao lưu không hợp lệ!', '⚠️');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== NHẬT KÝ ĐĂNG NHẬP & THIẾT BỊ (ADMIN) ====================
+    function viewUserLoginHistory(userId) {
+      switchMainTab('loginLogs');
+      const sel = document.getElementById('logUserFilter');
+      sel.value = userId;
+      renderLoginLogsView();
+    }
+
+    function renderLoginLogsView() {
+      const userSel = document.getElementById('logUserFilter');
+      const currentVal = userSel.value || 'ALL';
+      userSel.innerHTML = `<option value="ALL">Tất cả thành viên (${appState.users.length})</option>` +
+        appState.users.map(u => `<option value="${u.id}" ${u.id === currentVal ? 'selected' : ''}>${escapeHtml(u.name)} (${escapeHtml(u.username)})</option>`).join('');
+
+      const devFilter = document.getElementById('logDeviceFilter').value;
+      const filteredLogs = appState.logs.filter(l => {
+        const matchUser = currentVal === 'ALL' || l.userId === currentVal;
+        const matchDev = devFilter === 'ALL' || l.deviceType === devFilter;
+        return matchUser && matchDev;
+      });
+
+      document.getElementById('logStatTotal').textContent = appState.logs.length;
+      document.getElementById('logStatIOS').textContent = appState.logs.filter(l => l.deviceType === 'iOS').length;
+      document.getElementById('logStatAndroid').textContent = appState.logs.filter(l => l.deviceType === 'Android').length;
+      document.getElementById('logStatDesktop').textContent = appState.logs.filter(l => l.deviceType === 'Desktop').length;
+
+      const tbody = document.getElementById('loginLogsTableBody');
+      if (filteredLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Chưa có dữ liệu nhật ký đăng nhập phù hợp.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredLogs.map(l => {
+        const badgeColor = l.deviceType === 'iOS'
+          ? 'bg-blue-100 text-blue-800'
+          : l.deviceType === 'Android'
+            ? 'bg-emerald-100 text-emerald-800'
+            : 'bg-indigo-100 text-indigo-800';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-semibold text-xs text-slate-700">${escapeHtml(l.timeStr)}</td>
+            <td class="p-3">
+              <div class="font-bold text-slate-900">${escapeHtml(l.userName)}</div>
+              <div class="text-xs text-slate-400">@${escapeHtml(l.username)}</div>
+            </td>
+            <td class="p-3">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeColor}">${escapeHtml(l.osName)}</span>
+            </td>
+            <td class="p-3 text-xs text-slate-700">${escapeHtml(l.browserName)}</td>
+            <td class="p-3 text-xs text-slate-500">${escapeHtml(l.screenRes || '')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportLogsCsv() {
+      const headers = ['Thoi_gian', 'Ho_ten', 'Tai_khoan', 'Thiet_bi_HDH', 'Trinh_duyet', 'Man_hinh'];
+      const rows = appState.logs.map(l => [
+        `"${l.timeStr}"`,
+        `"${l.userName}"`,
+        `"${l.username}"`,
+        `"${l.osName}"`,
+        `"${l.browserName}"`,
+        `"${l.screenRes || ''}"`
+      ].join(','));
+      const csv = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Nhat_Ky_Dang_Nhap_Khoa_Luat_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    // ĐỔI MẬT KHẨU CÁ NHÂN
+    function openChangeMyPasswordModal() {
+      document.getElementById('newMyPassword').value = appState.currentUser ? appState.currentUser.password : '';
+      document.getElementById('changePwdModal').classList.remove('hidden');
+    }
+
+    function submitChangeMyPassword(e) {
+      e.preventDefault();
+      if (!appState.currentUser) return;
+      const newPwd = document.getElementById('newMyPassword').value.trim();
+      if (!newPwd) return;
+
+      appState.currentUser.password = newPwd;
+      const idx = appState.users.findIndex(u => u.id === appState.currentUser.id);
+      if (idx >= 0) appState.users[idx].password = newPwd;
+
+      saveLocalData();
+      pushToServer('user', appState.currentUser.id, appState.currentUser);
+      closeModal('changePwdModal');
+      showToast('Đã cập nhật mật khẩu mới và đồng bộ máy chủ!', '🔑');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // ==================== IN A4, XUẤT WORD & EXCEL ====================
+    function buildReportHtmlDocument(scope) {
+      if (scope === 'personal') {
+        const user = appState.currentUser;
+        const mode = document.getElementById('personalPeriodType').value;
+        const dateVal = document.getElementById('personalDateInput').value;
+        const monthVal = document.getElementById('personalMonthInput').value;
+        const yearVal = document.getElementById('personalYearInput').value;
+        const reps = getFilteredReportsForUser(user.id, mode, dateVal, monthVal, yearVal);
+        const periodTitle = mode === 'day'
+          ? `Ngày ${dateVal.split('-').reverse().join('/')}`
+          : mode === 'month'
+            ? `Tháng ${monthVal.split('-').reverse().join('/')}`
+            : `Năm ${yearVal}`;
+
+        const bodyHtml = SECTION_LABELS.map(sec => {
+          const text = reps
+            .filter(r => r[sec.key] && r[sec.key].trim())
+            .map(r => `<p><b>[${r.date.split('-').reverse().join('/')}]:</b> ${escapeHtml(r[sec.key])}</p>`)
+            .join('') || '<p><i>Không có nội dung</i></p>';
+          return `<h4>${sec.title}</h4>${text}`;
+        }).join('');
+
+        return `
+          <div style="font-family:'Times New Roman',serif;line-height:1.5;color:#000;padding:20px;">
+            <h3 style="text-align:center;margin:0;">KHOA LUẬT</h3>
+            <h2 style="text-align:center;margin:6px 0 14px;">BÁO CÁO KẾT QUẢ CÔNG TÁC CÁ NHÂN (${periodTitle.toUpperCase()})</h2>
+            <p><b>Họ và tên:</b> ${escapeHtml(user.name)} &nbsp;|&nbsp; <b>Chức danh:</b> ${escapeHtml(user.title || '')} &nbsp;|&nbsp; <b>Đơn vị:</b> ${escapeHtml(user.dept || 'Khoa Luật')}</p>
+            <hr/>
+            ${bodyHtml}
+          </div>
+        `;
+      } else {
+        const mode = document.getElementById('unitPeriodType').value;
+        const dateVal = document.getElementById('unitDateInput').value;
+        const monthVal = document.getElementById('unitMonthInput').value;
+        const yearVal = document.getElementById('unitYearInput').value;
+        const periodTitle = mode === 'day'
+          ? `Ngày ${dateVal.split('-').reverse().join('/')}`
+          : mode === 'month'
+            ? `Tháng ${monthVal.split('-').reverse().join('/')}`
+            : `Năm ${yearVal}`;
+
+        const rows = appState.users.map((u, idx) => {
+          const reps = getFilteredReportsForUser(u.id, mode, dateVal, monthVal, yearVal);
+          const s1 = reps.map(r => r.s1).filter(Boolean).join('; ');
+          const s2 = reps.map(r => r.s2).filter(Boolean).join('; ');
+          const s3 = reps.map(r => r.s3).filter(Boolean).join('; ');
+          const s45 = reps.map(r => [r.s4, r.s5].filter(Boolean).join(' - ')).filter(Boolean).join('; ');
+          const s6 = reps.map(r => r.s6).filter(Boolean).join('; ');
+          return `
+            <tr>
+              <td style="border:1px solid #000;padding:6px;text-align:center;">${idx + 1}</td>
+              <td style="border:1px solid #000;padding:6px;"><b>${escapeHtml(u.name)}</b><br/><small>${escapeHtml(u.dept || '')}</small></td>
+              <td style="border:1px solid #000;padding:6px;">${escapeHtml(s1)}</td>
+              <td style="border:1px solid #000;padding:6px;">${escapeHtml(s2)}</td>
+              <td style="border:1px solid #000;padding:6px;">${escapeHtml(s3)}</td>
+              <td style="border:1px solid #000;padding:6px;">${escapeHtml(s45)}</td>
+              <td style="border:1px solid #000;padding:6px;">${escapeHtml(s6)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div style="font-family:'Times New Roman',serif;line-height:1.4;color:#000;padding:15px;">
+            <h3 style="text-align:center;margin:0;">KHOA LUẬT</h3>
+            <h2 style="text-align:center;margin:6px 0 14px;">BẢNG TỔNG HỢP KẾT QUẢ CÔNG TÁC ĐƠN VỊ (${periodTitle.toUpperCase()})</h2>
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr style="background:#f1f5f9;">
+                  <th style="border:1px solid #000;padding:6px;">STT</th>
+                  <th style="border:1px solid #000;padding:6px;">Họ và tên</th>
+                  <th style="border:1px solid #000;padding:6px;">1. Giảng dạy</th>
+                  <th style="border:1px solid #000;padding:6px;">2. NCKH</th>
+                  <th style="border:1px solid #000;padding:6px;">3. Công tác khác</th>
+                  <th style="border:1px solid #000;padding:6px;">4-5. Khó khăn & Kiến nghị</th>
+                  <th style="border:1px solid #000;padding:6px;">II. Kế hoạch tới</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    function printCurrentReport(scope) {
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = buildReportHtmlDocument(scope);
+      printArea.classList.remove('hidden');
+      window.print();
+      setTimeout(() => printArea.classList.add('hidden'), 500);
+    }
+
+    function exportWordReport(scope) {
+      const html = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Bao Cao Khoa Luat</title></head>
+        <body>${buildReportHtmlDocument(scope)}</body></html>
+      `;
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Bao_Cao_Khoa_Luat_${scope}_${new Date().toISOString().slice(0, 10)}.doc`;
+      a.click();
+      showToast('Đã xuất tệp Word (.doc)!', '📄');
+    }
+
+    function exportExcelReport(scope) {
+      const headers = ['Ho_Ten', 'Don_Vi', 'Ngay', '1_Giang_Day', '2_NCKH', '3_Cong_Tac_Khac', '4_Kho_Khan', '5_Kien_Nghi', 'II_Ke_Hoach_Toi'];
+      const lines = [headers.join(',')];
+
+      const usersToExport = scope === 'personal' ? [appState.currentUser] : appState.users;
+      const mode = document.getElementById(scope === 'personal' ? 'personalPeriodType' : 'unitPeriodType').value;
+      const dateVal = document.getElementById(scope === 'personal' ? 'personalDateInput' : 'unitDateInput').value;
+      const monthVal = document.getElementById(scope === 'personal' ? 'personalMonthInput' : 'unitMonthInput').value;
+      const yearVal = document.getElementById(scope === 'personal' ? 'personalYearInput' : 'unitYearInput').value;
+
+      usersToExport.forEach(u => {
+        const reps = getFilteredReportsForUser(u.id, mode, dateVal, monthVal, yearVal);
+        reps.forEach(r => {
+          lines.push([
+            `"${(u.name || '').replace(/"/g, '""')}"`,
+            `"${(u.dept || '').replace(/"/g, '""')}"`,
+            `"${r.date}"`,
+            `"${(r.s1 || '').replace(/"/g, '""')}"`,
+            `"${(r.s2 || '').replace(/"/g, '""')}"`,
+            `"${(r.s3 || '').replace(/"/g, '""')}"`,
+            `"${(r.s4 || '').replace(/"/g, '""')}"`,
+            `"${(r.s5 || '').replace(/"/g, '""')}"`,
+            `"${(r.s6 || '').replace(/"/g, '""')}"`
+          ].join(','));
+        });
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Thong_Ke_Khoa_Luat_${scope}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      showToast('Đã xuất bảng tính Excel (.csv)!', '📗');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // KHỞI CHẠY ỨNG DỤNG KHI MỞ TRANG
+    window.addEventListener('DOMContentLoaded', () => {
+      if (/Zalo/i.test(navigator.userAgent || '')) {
+        document.getElementById('zaloBanner').classList.remove('hidden');
+      }
+
+      loadLocalData();
+
+      // Khôi phục phiên đăng nhập nếu đang mở sẵn trên trình duyệt
+      const savedUserId = safeGetStorage(STORAGE_KEYS.SESSION);
+      if (savedUserId) {
+        const found = appState.users.find(u => u.id === savedUserId);
+        if (found) {
+          appState.currentUser = found;
+          enterWorkspace();
+        }
+      }
+
+      // Đồng bộ ngầm với Google Sheets ngay sau khi giao diện sẵn sàng
+      syncFromServer(false);
+    });
+  </script>
+</body>
+</html>
